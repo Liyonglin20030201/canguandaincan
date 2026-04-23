@@ -1,0 +1,181 @@
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .receipt {
+    width: 58mm;
+    padding: 5mm;
+    box-sizing: border-box;
+  }
+
+  .receipt-header {
+    text-align: center;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #000;
+    padding-bottom: 8px;
+  }
+
+  .receipt-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  .receipt-subtitle {
+    font-size: 10px;
+    color: #333;
+  }
+
+  .receipt-info {
+    margin: 8px 0;
+    font-size: 11px;
+  }
+
+  .receipt-info-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 0;
+  }
+
+  .receipt-divider {
+    border-top: 1px dashed #000;
+    margin: 8px 0;
+  }
+
+  .receipt-items {
+    margin: 8px 0;
+  }
+
+  .receipt-item {
+    margin: 4px 0;
+  }
+
+  .receipt-item-name {
+    font-weight: normal;
+  }
+
+  .receipt-item-details {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .receipt-item-remark {
+    font-size: 10px;
+    color: #666;
+    margin-top: 2px;
+    padding-left: 10px;
+  }
+
+  .receipt-total {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px double #000;
+  }
+
+  .receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin: 4px 0;
+  }
+
+  .receipt-total-row.total {
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  .receipt-payment {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #000;
+  }
+
+  .receipt-footer {
+    text-align: center;
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px dashed #000;
+    font-size: 10px;
+    color: #666;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .kitchen-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .kitchen-table {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .kitchen-time {
+    text-align: center;
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  .kitchen-items {
+    margin: 8px 0;
+  }
+
+  .kitchen-item {
+    margin: 8px 0;
+    padding: 4px 0;
+    border-bottom: 1px dashed #000;
+  }
+
+  .kitchen-item-name {
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .kitchen-item-quantity {
+    font-size: 20px;
+    font-weight: bold;
+    color: #d32f2f;
+  }
+
+  .kitchen-item-remark {
+    font-size: 11px;
+    margin-top: 4px;
+    padding-left: 10px;
+    border-left: 2px solid #d32f2f;
+  }
+}
