@@ -83,9 +83,18 @@ const TablesPage: React.FC = () => {
 
   const handleAddTable = async (values: any) => {
     try {
+      const seatCount = parseInt(values.seatCount, 10);
+      if (isNaN(seatCount) || seatCount < 1) {
+        Toast.show({
+          icon: 'fail',
+          content: '请输入有效的座位数',
+        });
+        return;
+      }
+
       await tableApi.create({
         number: values.number,
-        seatCount: parseInt(values.seatCount),
+        seatCount: seatCount,
         status: TableStatus.AVAILABLE,
         area: values.area,
         remark: values.remark,

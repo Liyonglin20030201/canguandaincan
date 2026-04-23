@@ -89,23 +89,52 @@ const CheckoutPage: React.FC = () => {
       return;
     }
 
-    try {
-      const firstOrder = orders[0];
-      if (!firstOrder) return;
-
-      const paymentRes = await paymentApi.create({
-        orderId: firstOrder.id,
-        amount: remainingAmount,
-        method: selectedPaymentMethod,
+    if (orders.length === 0) {
+      Toast.show({
+        icon: 'fail',
+        content: '没有可支付的订单',
       });
+      return;
+    }
 
-      setLastPayment(paymentRes.data);
-      await orderApi.updateStatus(firstOrder.id, OrderStatus.COMPLETED);
+    try {
+      const totalOrderAmount = orders.reduce((sum, o) => sum + o.totalAmount, 0);
+      let remainingToDistribute = remainingAmount;
+      const createdPayments: Payment[] = [];
+
+      for (let i = 0; i < orders.length; i++) {
+        const order = orders[i];
+        let paymentAmount: number;
+
+        if (i === orders.length - 1) {
+          paymentAmount = remainingToDistribute;
+        } else {
+          paymentAmount = Math.round((order.totalAmount / totalOrderAmount) * remainingAmount * 100) / 100;
+        }
+
+        remainingToDistribute -= paymentAmount;
+
+        if (paymentAmount > 0) {
+          const paymentRes = await paymentApi.create({
+            orderId: order.id,
+            amount: paymentAmount,
+            method: selectedPaymentMethod,
+          });
+          createdPayments.push(paymentRes.data);
+        }
+
+        await orderApi.updateStatus(order.id, OrderStatus.COMPLETED);
+      }
+
+      if (createdPayments.length > 0) {
+        setLastPayment(createdPayments[createdPayments.length - 1]);
+      }
+
       await tableApi.closeTable(tableId!);
 
       Toast.show({
         icon: 'success',
-        content: '支付成功',
+        content: `成功支付 ${orders.length} 个订单`,
       });
       setShowPaymentModal(false);
       setShowReceiptModal(true);

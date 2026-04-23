@@ -195,12 +195,29 @@ const OrderPage: React.FC = () => {
                   onClick={() => handleAddToCart(menuItem)}
                 >
                   <img
-                    src={
-                      menuItem.thumbnail ||
-                      `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${encodeURIComponent(`delicious ${menuItem.name} food dish, professional food photography, white plate, restaurant setting`)}&image_size=square`
-                    }
+                    src={menuItem.thumbnail || ''}
                     alt={menuItem.name}
                     className="menu-item-image"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      const parent = target.parentElement;
+                      if (parent) {
+                        let placeholder = parent.querySelector('.menu-item-placeholder');
+                        if (!placeholder) {
+                          placeholder = document.createElement('div');
+                          placeholder.className = 'menu-item-placeholder';
+                          placeholder.innerHTML = `
+                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                              <span style="font-size: 32px;">🍽️</span>
+                              <span style="font-size: 12px; color: #999; margin-top: 4px;">${menuItem.name}</span>
+                            </div>
+                          `;
+                          parent.insertBefore(placeholder, target);
+                        }
+                        placeholder.style.display = 'block';
+                      }
+                    }}
                   />
                   <div className="menu-item-info">
                     <div className="menu-item-name">{menuItem.name}</div>

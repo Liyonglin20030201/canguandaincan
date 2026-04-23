@@ -1,13 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Table, TableStatus } from './tables.schema';
+import { Order, OrderStatus } from '../orders/orders.schema';
 import { CreateTableDto } from './dto/create-table.dto';
 import { UpdateTableDto } from './dto/update-table.dto';
 
 @Injectable()
 export class TablesService {
-  constructor(@InjectModel(Table.name) private tableModel: Model<Table>) {}
+  constructor(
+    @InjectModel(Table.name) private tableModel: Model<Table>,
+    @InjectModel(Order.name) private orderModel: Model<Order>,
+  ) {}
 
   async findAll(): Promise<Table[]> {
     return this.tableModel.find().sort({ number: 1 }).exec();
@@ -54,8 +58,26 @@ export class TablesService {
   async closeTable(id: string): Promise<Table> {
     const table = await this.findOne(id);
     if (table.status !== TableStatus.OCCUPIED) {
-      throw new Error('该桌位无需结账');
+      throw new BadRequestException('该桌位无需结账');
     }
+
+    const tableObjectId = new Types.ObjectId(id);
+    const orders = await this.orderModel
+      .find({ tableId: tableObjectId })
+      .exec();
+
+    const activeOrders = orders.filter(
+      (order) =>
+        order.status !== OrderStatus.COMPLETED &&
+        order.status !== OrderStatus.CANCELLED,
+    );
+
+    if (activeOrders.length > 0) {
+      throw new BadRequestException(
+        `该桌位还有 ${activeOrders.length} 个未结账的订单，请先完成支付`,
+      );
+    }
+
     return this.update(id, {
       status: TableStatus.CLEANING,
       orderId: undefined,
